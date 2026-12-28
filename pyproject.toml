@@ -11,6 +11,8 @@ dependencies = [
     "gitsource>=0.0.5",
     "minsearch>=0.2.0",
     "openai>=3.76.1",
+    "pydantic-ai>=2.84.0",
+    "tqdm>=4.70.2",
 ]
 
 [project.scripts]
