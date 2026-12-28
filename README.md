@@ -1,0 +1,22 @@
+# Agent de documentation uv
+
+## Données
+- Dépôt : astral-sh/uv (dossier `docs/`)
+- Documents : 81
+- Champs : `filename` et `content` (81), `title` et `description` (23)
+- Longueur : médiane 4054 caractères, maximum 42807
+
+## Découpage
+- 1000/500 : 1084 morceaux
+- 2000/1000 : 537 morceaux
+- Choix : size=2000, step=1000
+
+## Pourquoi
+Un morceau de 2000 caractères garde plus de contexte autour d'une explication.
+Il y a aussi deux fois moins de morceaux à indexer.
+Ce choix sera vérifié pendant l'évaluation.
+
+## Inspection manuelle (10 morceaux, 2000/1000)
+7 clairs, 2 partiels, 1 pauvre (page d'index avec seulement des liens).
+Problème observé : coupures au milieu de phrases ou d'exemples.
+Piste d'amélioration : découper par titres Markdown.
