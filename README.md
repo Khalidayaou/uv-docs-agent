@@ -25,3 +25,9 @@ Piste d'amélioration : découper par titres Markdown.
 - "How do I add a development dependency?" : dependencies.md absent du top 5
 - "development dependencies" : top 5 entièrement dans dependencies.md
 - Boost title/filename : aucun changement sur ces tests
+
+
+## Jour 2 : Agent de recherche avec Function Calling
+- Outil : `text_search(query)` (retourne `filename` et `content` des 3 meilleurs résultats)
+- Boucle agentique : `ask(question, max_searches=2)` avec garde-fou pour limiter les appels d'outils
+- Modèle utilisé : `openai/gpt-oss-20b` via l'API Responses d'OpenAI

@@ -10,6 +10,7 @@ requires-python = ">=3.14"
 dependencies = [
     "gitsource>=0.0.5",
     "minsearch>=0.2.0",
+    "openai>=3.76.1",
 ]
 
 [project.scripts]
