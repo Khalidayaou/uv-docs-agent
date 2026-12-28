@@ -20,3 +20,8 @@ Ce choix sera vérifié pendant l'évaluation.
 7 clairs, 2 partiels, 1 pauvre (page d'index avec seulement des liens).
 Problème observé : coupures au milieu de phrases ou d'exemples.
 Piste d'amélioration : découper par titres Markdown.
+
+## Recherche (minsearch)
+- "How do I add a development dependency?" : dependencies.md absent du top 5
+- "development dependencies" : top 5 entièrement dans dependencies.md
+- Boost title/filename : aucun changement sur ces tests
