@@ -27,7 +27,13 @@ Piste d'amélioration : découper par titres Markdown.
 - Boost title/filename : aucun changement sur ces tests
 
 
-## Jour 2 : Agent de recherche avec Function Calling
-- Outil : `text_search(query)` (retourne `filename` et `content` des 3 meilleurs résultats)
-- Boucle agentique : `ask(question, max_searches=2)` avec garde-fou pour limiter les appels d'outils
+## Jour 2 : Recherche (minsearch) et Agent Function Calling
+- Outil : `text_search(query)` (`minsearch`, `num_results=2`, `content[:1500]`)
+- Boucle agentique : `ask(question, max_searches=2)` avec appel texte final séparé (pour éviter les erreurs Groq `413` et `400`)
 - Modèle utilisé : `openai/gpt-oss-20b` via l'API Responses d'OpenAI
+- System prompt : adapté à `astral-sh/uv`, incite à reformuler les recherches, à ne pas inventer et à citer les fichiers sources.
+
+### Évaluation (5 questions)
+- La recherche brute (`text_search`) rate 2 questions sur 5 (dépendances de dev et scripts avec dépendances inline).
+- L'agent réussit 4/5 avec de bonnes citations grâce à la reformulation des requêtes (`dependencies.md`, `run.md`, `install-python.md`, `docker.md`).
+- Sur « upgrade all packages », l'agent admet honnêtement que la commande n'est pas dans les extraits récupérés (aucune hallucination).I
