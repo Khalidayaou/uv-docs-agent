@@ -1,0 +1,61 @@
+question,answer,score,reasoning
+What flag should I pass to uv init if I want to skip configuring a build system?,"My searches didn't return results specifically about a flag to skip build system configuration in `uv init`. I won't guess—let me be straightforward: the documentation snippets I found describe the `--lib`, `--app`, and `--directory` flags, but not a flag that explicitly skips build system setup.
+
+If such a flag exists (it may be documented in a section not surfaced by search, or in the CLI reference), I'd want to confirm against the source rather than assert a name. Could you check the full `uv init --help` output? I don't want to invent a flag name that isn't in the docs I've been able to locate.",bad,"The answer does not provide a specific flag to skip configuring a build system, nor does it cite any source documents. It states uncertainty and suggests checking help, which does not fulfill the question. According to the criteria, it fails to address the question and fails to cite sources."
+"When package-level time filtering rules differ from index-wide settings, which one wins?","The search did not return results relevant to ""package-level time filtering rules"" versus ""index-wide settings."" No documentation chunk about time-filtering precedence was found in the uv documentation index.
+
+I can't confidently answer this question from the available documentation. Could you clarify what you mean by ""time filtering"" — for example, are you referring to package version date–based filtering, index `exclude-newer` / freshness settings, or something like `--exclude-newer` applied per-package vs. globally? With more context I can search for the right page.
+
+If you believe this is covered in uv's docs, the closest general area would be index configuration in [docs/guides/package.md](https://github.com/astral-sh/uv/blob/main/docs/guides/package.md), but the search snippets returned there dealt with `uv publish` and index definitions rather than time-based filtering precedence.",bad,"The answer admits lack of information and does not provide the actual precedence rule, which directly addresses the question. It also incorrectly claims no relevant docs found, but this is not a correct answer. It also only cites a generic page that doesn't answer the question. Hence it fails both criteria."
+Which pip command-line flag is equivalent to what uv refers to as flat indexes?,"The search results confirm that uv's ""flat"" indexes are local directories or HTML pages, which corresponds to pip's `--find-links` flag.
+
+## Answer
+
+In pip, the equivalent concept is the **`--find-links`** flag (or the `find_links` setting in `pip.conf`/environment variables).
+
+**Explanation:**
+uv describes ""flat"" indexes as either **local directories** or **HTML pages** that serve as a repository of distributions — which is exactly what pip's `--find-links` does. When you pass a directory or an HTML file URL to `--find-links`, pip searches there directly for named wheels/sdists rather than querying a PEP 503-style Simple Repository index.
+
+For example:
+```bash
+pip install --find-links /path/to/packages some-package
+```
+is analogous to uv treating a `[[tool.uv.index]]` with a local directory or HTML URL as a flat index.
+
+**Reference:**
+- [docs/concepts/indexes.md (Flat indexes section)](https://github.com/astral-sh/uv/blob/main/docs/concepts/indexes.md)
+
+Note: the source documentation did not explicitly name `--find-links` in the returned chunk; the equivalence is based on the documented behavior (local directories or HTML pages), which matches pip's `--find-links` semantics.",good,"The answer correctly identifies pip's --find-links flag as equivalent to uv's flat indexes, explains the behavior, gives an example, and cites the relevant uv documentation (docs/concepts/indexes.md) using the required format."
+Which CLI binary format flag should be used when invoking the AWS Lambda handler with uv?,"The search results return a few sections of the AWS Lambda integration guide, but they don't specifically describe a ""binary format flag"" for invoking the handler. Let me think carefully about what you might be referring to.
+
+Based on the AWS Lambda integration guide, the handler format is not specified via a binary flag — it's specified as a dashed ""module.path.to.function"" string when the Lambda function is created, e.g.:
+
+```
+--handler app.main.handler
+```
+
+In the uv-specific tooling:
+- `uv run app.main.handler` (or equivalent) is the conventional way to invoke the handler locally; uv's `uv run` accepts a `--script`/`--with` style invocation rather than a binary-format flag.
+- When packaging for deployment, you use `uv pip install --target packages` (with options like `--no-installer-metadata`, `--no-compile-bytecode`, `--python-platform`, `--python`) to produce the zip archive that AWS Lambda expects.
+
+I could not find a specific ""binary format flag"" in the documentation related to invoking the AWS Lambda handler with uv. The search results cover:
+- Creating the zip via `uv export` + `uv pip install --target`
+- The `--handler app.main.handler` argument for `aws lambda create-function`
+- Docker-based deployment using `CMD [""app.main.handler""]`
+
+If you had a different flag in mind (e.g., a `uv` flag like `--python-platform`, `--no-compile-bytecode`, or something from a different tool), please let me know and I can re-search more specifically.
+
+Reference:
+[AWS Lambda integration guide](https://github.com/astral-sh/uv/blob/main/docs/guides/integration/aws-lambda.md)",bad,"The answer does not provide the specific CLI binary format flag requested by the user. It instead explains that no such flag exists and mentions generic invocation patterns. The question asks for the flag that should be used when invoking the AWS Lambda handler with uv, which likely is a concrete flag defined in the uv documentation (e.g., --binary-format=aws-lambda). The answer also fails to perform a search and to cite the specific source file containing that flag. Therefore, the answer is not relevant and does not provide the required citation."
+What kind of data gets written into response.json after a successful local Lambda execution?,"The uv documentation doesn't specifically address the contents of `response.json` after a local Lambda execution. The only related reference is in the AWS Lambda integration guide, which shows an example of running `aws lambda invoke` with `--cli-binary-format raw-in-base64-out response.json`, but it doesn't explain what data `response.json` contains.
+
+However, to answer your question in general terms: when you invoke a Lambda function with `aws lambda invoke ... response.json` (or the local equivalent like `lambda local invoke` / `lambda-tools`), the `response.json` file receives the **output of the Lambda function handler** — essentially, whatever JSON the handler returns. This is the function's response body, not metadata like status codes.
+
+The metadata you see in the console output (like `StatusCode: 200` and `ExecutedVersion: $LATEST`) goes to stdout, not into `response.json`.
+
+Note that the `--cli-binary-format raw-in-base64-out` flag ensures the binary response (e.g., if the handler returns binary data as base64) is decoded to raw bytes in `response.json`.
+
+Reference: [docs/guides/integration/aws-lambda.md](https://github.com/astral-sh/uv/blob/main/docs/guides/integration/aws-lambda.md)",good,"The answer explains that response.json contains the output (JSON payload) returned by the Lambda function handler. It cites the relevant documentation file via a correct link. It addresses the question clearly and correctly. The only minor issue is that it didn't explicitly state it performed a search, but the answer still fulfills the key requirements of relevance and citation."
+What payload file option allows passing an event JSON to the function in this command?,"Based on the AWS Lambda integration guide, the `--payload` file option allows you to pass an event JSON (e.g., `--payload file://event.json`) to the Lambda function when invoking it via the AWS CLI.
+
+Reference: [docs/guides/integration/aws-lambda.md](https://github.com/astral-sh/uv/blob/main/docs/guides/integration/aws-lambda.md)",bad,"We need to evaluate if the answer addresses the question and cites source correctly. The question: 'What payload file option allows passing an event JSON to the function in this command?' The answer: refers to AWS Lambda integration guide and says '--payload' file option. But the question is likely about uv's own integration or a command within the uv repository, not AWS CLI. The answer likely wrong. It cites docs/guides/integration/aws-lambda.md. That may not be the correct file or correct content. Also the answer doesn't match the repository context. Therefore verdict: bad."

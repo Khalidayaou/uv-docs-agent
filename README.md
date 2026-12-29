@@ -33,7 +33,13 @@ Piste d'amélioration : découper par titres Markdown.
 - Modèle utilisé : `openai/gpt-oss-20b` via l'API Responses d'OpenAI
 - System prompt : adapté à `astral-sh/uv`, incite à reformuler les recherches, à ne pas inventer et à citer les fichiers sources.
 
-### Évaluation (5 questions)
-- La recherche brute (`text_search`) rate 2 questions sur 5 (dépendances de dev et scripts avec dépendances inline).
-- L'agent réussit 4/5 avec de bonnes citations grâce à la reformulation des requêtes (`dependencies.md`, `run.md`, `install-python.md`, `docker.md`).
-- Sur « upgrade all packages », l'agent admet honnêtement que la commande n'est pas dans les extraits récupérés (aucune hallucination).I
+## Évaluation (6 questions, juge openai/gpt-oss-20b)
+| Version | Réglages de recherche | Score "good" |
+|---|---|---|
+| v1 | 1 recherche demandée | 2/6 (33,3 %) |
+| v2 | 2 recherches max, extraits de 300 caractères | 1/6 (16,7 %) |
+
+Hypothèse : les extraits de v2 sont trop courts (réduits à cause de la limite Groq).
+Limites : peu de questions, consignes du juge différentes entre v1 et v2,
+et le juge ne vérifie pas les réponses dans la documentation.
+À tester : extraits de 1000 caractères.
