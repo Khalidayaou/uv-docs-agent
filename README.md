@@ -6,6 +6,13 @@ An AI agent that answers questions about [uv](https://github.com/astral-sh/uv) f
 
 ![The agent answering a question about development dependencies](assets/screenshot.png)
 
+<details>
+<summary>Another example: "How do I run a script?"</summary>
+
+![Full answer about running a script with uv](assets/run-script.png)
+
+</details>
+
 ## What it does
 
 1. Downloads the Markdown files in `docs/` from `astral-sh/uv` (81 documents)
@@ -45,7 +52,7 @@ For the command-line version: `uv run --env-file .env main.py`
 | `app/search_agent.py` | Model and instructions |
 | `app/logs.py` | Record each interaction |
 | `app/app.py`, `app/main.py` | Web and command-line interfaces |
-| `eval/` | Evaluation notebook and results |
+| `eval/` | Evaluation notebooks and results |
 
 ## Evaluation
 
