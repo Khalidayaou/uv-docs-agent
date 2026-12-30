@@ -1,71 +1,77 @@
-<div align="center">
+# uv Documentation Agent
 
-# 🤖 uv Documentation Agent
+An AI agent that answers questions about [uv](https://github.com/astral-sh/uv) from its official documentation and cites its source.
 
-**Ask questions about [uv](https://github.com/astral-sh/uv) and get answers from its documentation.**
+**[Try the live app](https://uv-docs-agent-tzyvpkheqwgshmn7oorsbu.streamlit.app)** (it runs on a free quota, so it may be unavailable at times)
 
-![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
-![uv](https://img.shields.io/badge/uv-package%20manager-DE5FE9)
-![Pydantic AI](https://img.shields.io/badge/Pydantic%20AI-agent-E92063)
-![Groq](https://img.shields.io/badge/Groq-gpt--oss--20b-F55036)
-![Jupyter](https://img.shields.io/badge/Jupyter-notebooks-F37626?logo=jupyter&logoColor=white)
+![The agent answering a question about development dependencies](assets/screenshot.png)
 
-</div>
+## What it does
 
-## 🧰 Tools
+1. Downloads the Markdown files in `docs/` from `astral-sh/uv` (81 documents)
+2. Splits them into 537 chunks (`size=2000`, `step=1000`)
+3. Indexes the chunks with lexical search (minsearch)
+4. Lets a language model call the search as a tool, then answer with a source link
 
-| Tool | Role |
-|---|---|
-| [uv](https://docs.astral.sh/uv/) | Project and dependency management |
-| [gitsource](https://pypi.org/project/gitsource/) | Download, parse and chunk the docs |
-| [minsearch](https://github.com/alexeygrigorev/minsearch) | Lexical search |
-| [OpenAI SDK](https://github.com/openai/openai-python) | Function-calling agent (Day 2) |
-| [Pydantic AI](https://ai.pydantic.dev/) | Agent and LLM judge |
-| [Groq](https://groq.com/) | LLM inference |
-| [pandas](https://pandas.pydata.org/) | Evaluation results |
-| [Jupyter](https://jupyter.org/) | Experiments |
-
-## 🔄 How it works
+Questions should be in English. Each question is answered on its own, without chat memory.
 
 ```mermaid
 flowchart LR
-    A[uv docs] --> B[Chunking] --> C[minsearch index]
-    Q[Question] --> D[Agent]
-    D <--> C
-    D --> E[Answer with sources] --> F[LLM judge]
+    Q[Question] --> A[Agent: gpt-oss-20b on Groq]
+    A <--> S[minsearch index of uv docs]
+    A --> R[Answer with source]
 ```
 
-## 📊 Data and chunking
+## Run it locally
 
-- **81** documents from `docs/`, median 4,054 characters (maximum 42,807)
-- **537** chunks with `size=2000`, `step=1000` (1,084 with 1000/500)
-- Manual check of 10 chunks: 7 clear, 2 partial, 1 poor
-
-## 🔍 Search findings
-
-- "How do I add a development dependency?" missed `dependencies.md` in the top 5
-- "development dependencies" returned the top 5 from `dependencies.md`
-- Boosting `title` and `filename` made no difference
-
-## 🧪 Evaluation
-
-6 questions, judged by `openai/gpt-oss-20b`.
-
-| Version | Search settings | "good" score |
-|---|---|---|
-| v1 | 1 search requested | 2/6 (33.3%) |
-| v2 | max 2 searches, 300-character excerpts | 1/6 (16.7%) |
-
-> **Limitations:** very few questions, different judge instructions between runs,
-> and the judge does not check answers against the documentation.
-> My hypothesis is that the v2 excerpts were too short. Next test: 1,000 characters.
-
-## 🚀 Quick start
+You need [uv](https://docs.astral.sh/uv/) and a [Groq API key](https://console.groq.com/keys).
 
 ```bash
 git clone https://github.com/Khalidayaou/uv-docs-agent.git
-cd uv-docs-agent
+cd uv-docs-agent/app
 uv sync
-# create a .env file containing GROQ_API_KEY=your_key
-uv run --env-file .env jupyter notebook
+echo "GROQ_API_KEY=your_key" > .env
+uv run --env-file .env streamlit run app.py
 ```
+
+For the command-line version: `uv run --env-file .env main.py`
+
+## Project structure
+
+| Path | Role |
+|---|---|
+| `app/ingest.py` | Download, chunk and index the docs |
+| `app/search_tools.py` | Search tool used by the agent |
+| `app/search_agent.py` | Model and instructions |
+| `app/logs.py` | Record each interaction |
+| `app/app.py`, `app/main.py` | Web and command-line interfaces |
+| `eval/` | Evaluation notebook and results |
+
+## Evaluation
+
+6 questions, scored "good" or "bad" by an LLM judge (`openai/gpt-oss-20b`).
+
+| Version | Search settings | "good" answers |
+|---|---|---|
+| v1 | 1 search requested | 2/6 (33.3%) |
+| v2 | up to 2 searches, 300-character excerpts | 1/6 (16.7%) |
+
+v2 scored lower. My hypothesis is that 300 characters were too few to contain the answer.
+
+**Limitations**
+
+- Six questions are too few for a firm conclusion.
+- The judge instructions differed between runs.
+- The judge does not check answers against the documentation.
+- The deployed app uses 3 results of 1,000 characters. **This configuration has not been evaluated yet.**
+
+## What I learned
+
+- Wording matters in lexical search: "development dependencies" found the right page, while "How do I add a development dependency?" missed it.
+- Free API limits shape design choices, and those choices affect quality.
+- A cited source still needs to be checked.
+
+## Next steps
+
+- Evaluate the deployed configuration on more questions
+- Try splitting documents by Markdown headings
