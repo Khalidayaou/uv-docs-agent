@@ -2,6 +2,8 @@
 
 An AI agent that answers questions about [uv](https://github.com/astral-sh/uv) from its official documentation and cites its source.
 
+The uv documentation is spread over many pages. This agent lets you ask a question in plain English and points you to the page to check.
+
 **[Try the live app](https://uv-docs-agent-tzyvpkheqwgshmn7oorsbu.streamlit.app)** (it runs on a free quota, so it may be unavailable at times)
 
 ![The agent answering a question about development dependencies](assets/screenshot.png)
@@ -37,7 +39,7 @@ You need [uv](https://docs.astral.sh/uv/) and a [Groq API key](https://console.g
 git clone https://github.com/Khalidayaou/uv-docs-agent.git
 cd uv-docs-agent/app
 uv sync
-echo "GROQ_API_KEY=your_key" > .env
+# create a file named .env containing: GROQ_API_KEY=your_key
 uv run --env-file .env streamlit run app.py
 ```
 
@@ -58,12 +60,12 @@ For the command-line version: `uv run --env-file .env main.py`
 
 6 questions, scored "good" or "bad" by an LLM judge (`openai/gpt-oss-20b`).
 
-| Version | Search settings | "good" answers |
-|---|---|---|
-| v1 | 1 search requested | 2/6 (33.3%) |
-| v2 | up to 2 searches, 300-character excerpts | 1/6 (16.7%) |
+| Version | Answer model | Search settings | "good" answers |
+|---|---|---|---|
+| v1 | qwen/qwen3.8-27b | 2 results, 600 characters | 2/6 (33.3%) |
+| v2 | openai/gpt-oss-20b | 2 results, 300 characters | 1/6 (16.7%) |
 
-v2 scored lower. My hypothesis is that 300 characters were too few to contain the answer.
+The two runs differ in both model and settings, so they cannot show which change affected the score.
 
 **Limitations**
 
@@ -72,10 +74,19 @@ v2 scored lower. My hypothesis is that 300 characters were too few to contain th
 - The judge does not check answers against the documentation.
 - The deployed app uses 3 results of 1,000 characters. **This configuration has not been evaluated yet.**
 
+### Reproduce the evaluation
+
+From the repository root, run `uv sync`, create a `.env` file with your Groq key, then start `uv run --env-file .env jupyter notebook` and open:
+
+1. `eval/data-gen.ipynb` to create test questions and v1 answers (this overwrites `eval/interactions.jsonl`)
+2. `eval/evaluations.ipynb` to run v2 and judge both versions (saved results are reused)
+
+Free-tier limits may require running this over more than one day.
+
 ## What I learned
 
 - Wording matters in lexical search: "development dependencies" found the right page, while "How do I add a development dependency?" missed it.
-- Free API limits shape design choices, and those choices affect quality.
+- When comparing two versions, change one thing at a time.
 - A cited source still needs to be checked.
 
 ## Next steps
